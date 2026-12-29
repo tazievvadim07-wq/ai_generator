@@ -1,0 +1,39 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fb">
+  <title>{% block title %}Айран — подготовка к учёбе{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'main/site.css' %}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="{% url 'home' %}" aria-label="Практика — главная">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M7 8.5h18M7 15.5h11M7 22.5h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="m20 21 2.2 2.2L27 18.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span>Айран</span>
+      </a>
+      <nav class="main-nav" aria-label="Основная навигация">
+        <a href="{% url 'home' %}"{% if request.resolver_match.url_name == 'home' %} aria-current="page"{% endif %}>Новый тест</a>
+        <a href="{% url 'history' %}"{% if request.resolver_match.url_name == 'history' %} aria-current="page"{% endif %}>История</a>
+        <a href="{% url 'statistics' %}"{% if request.resolver_match.url_name == 'statistics' %} aria-current="page"{% endif %}>Статистика</a>
+        <a href="{% url 'api_key_settings' %}"{% if request.resolver_match.url_name == 'api_key_settings' %} aria-current="page"{% endif %}>API-ключ</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="page-shell">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner"><span>Практика</span><span>Самостоятельная подготовка по своим материалам</span></div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

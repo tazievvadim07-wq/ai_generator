@@ -1,0 +1,40 @@
+{% extends 'main/base.html' %}
+{% block title %}API-ключ — Практика{% endblock %}
+{% block content %}
+<section class="page-heading compact-heading">
+  <h1>Ключ Gemini</h1>
+  <p>Укажи личный API-ключ, чтобы использовать его для своих генераций.</p>
+</section>
+
+<section class="form-panel key-settings-panel" aria-labelledby="key-form-title">
+  <h2 id="key-form-title">Личные настройки</h2>
+  {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+  {% if success %}<div class="notice" role="status">{{ success }}</div>{% endif %}
+
+  {% if has_custom_key %}
+    <p class="key-status">Личный ключ сохранён. Его значение скрыто.</p>
+  {% elif using_env_fallback %}
+    <p class="key-status">Личный ключ не задан. Сейчас используется общий ключ сайта.</p>
+  {% else %}
+    <p class="key-status">Ключ ещё не задан. Добавь свой ключ, чтобы создавать тесты.</p>
+  {% endif %}
+
+  <form method="post" autocomplete="off">
+    {% csrf_token %}
+    <div class="form-field">
+      <label for="api-key">Новый API-ключ</label>
+      <input id="api-key" type="password" name="api_key" autocomplete="new-password" spellcheck="false" required>
+      <p class="field-help">Сохранённый ключ шифруется на сервере и не отображается повторно.</p>
+    </div>
+    <button class="button button-primary" type="submit" name="action" value="save">Сохранить ключ</button>
+  </form>
+
+  {% if has_custom_key %}
+    <form class="key-delete-form" method="post">
+      {% csrf_token %}
+      <button class="button button-secondary" type="submit" name="action" value="delete">Удалить личный ключ</button>
+      <p class="field-help">После удаления будет использоваться общий ключ сайта, если он настроен.</p>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

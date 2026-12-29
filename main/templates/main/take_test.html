@@ -1,0 +1,38 @@
+{% extends 'main/base.html' %}
+{% block title %}{{ test.name }} — Практика{% endblock %}
+{% block content %}
+<section class="page-heading test-heading">
+  <h1>{{ test.name }}</h1>
+  <p>{{ questions|length }} вопросов · сложность: {{ test.difficulty|lower }}</p>
+  <div class="page-actions export-actions">
+    <a class="button button-secondary" href="{% url 'export_test_docx' test.id %}">Скачать DOCX</a>
+    <a class="button button-secondary" href="{% url 'print_test' test.id %}">Печать / PDF</a>
+  </div>
+  {% if generation_seconds != None %}<p class="timing-note">Gemini подготовил тест за {{ generation_seconds }} с.</p>{% endif %}
+</section>
+
+<form class="question-form" method="post">
+  {% csrf_token %}
+  {% for q in questions %}
+    <fieldset class="question-block">
+      <legend><span class="question-number">{{ forloop.counter|stringformat:"02d" }}</span><span>{{ q.text }}</span></legend>
+      {% if q.question_type == "multi" %}<p class="field-help">Выберите все подходящие варианты.</p>{% endif %}
+      <div class="answer-list">
+        {% for opt in q.options %}
+          <label class="answer-option">
+            {% if q.question_type == "multi" %}
+              <input type="checkbox" name="question_{{ q.id }}" value="{{ opt }}">
+            {% else %}
+              <input type="radio" name="question_{{ q.id }}" value="{{ opt }}" required>
+            {% endif %}
+            <span>{{ opt }}</span>
+          </label>
+        {% endfor %}
+      </div>
+    </fieldset>
+  {% endfor %}
+  <div class="form-actions"><button class="button button-primary" type="submit">Завершить тест</button></div>
+</form>
+{% endblock %}
+
+

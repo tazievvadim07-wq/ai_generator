@@ -1,0 +1,21 @@
+{% extends 'main/base.html' %}
+{% block title %}Мини-урок — {{ test.name }}{% endblock %}
+{% block content %}
+<section class="page-heading compact-heading">
+  <p class="eyebrow">Подготовка к повторному тесту</p>
+  <h1>Мини-урок</h1>
+  <p>{{ test.name }} · {{ test.questions_count }} вопросов для закрепления</p>
+</section>
+
+<article class="lesson-content">
+  {{ test.lesson|linebreaks }}
+</article>
+
+<div class="page-actions">
+  <form method="post">
+    {% csrf_token %}
+    <button class="button button-primary" type="submit">Начать тест</button>
+  </form>
+  <a class="text-link" href="{% url 'statistics' %}">Вернуться к статистике</a>
+</div>
+{% endblock %}

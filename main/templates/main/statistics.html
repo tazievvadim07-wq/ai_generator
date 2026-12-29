@@ -1,0 +1,107 @@
+{% extends 'main/base.html' %}
+{% block title %}Статистика — Практика{% endblock %}
+{% block content %}
+<section class="page-heading compact-heading">
+  <h1>Статистика обучения</h1>
+  <p>Следи за прогрессом и находи темы для повторения.</p>
+</section>
+<section class="stats-grid" aria-label="Общие показатели">
+  <article class="stat-item"><strong>{{ attempt_count }}</strong><span>прохождений</span></article>
+  <article class="stat-item"><strong>{{ test_count }}</strong><span>разных тестов</span></article>
+  <article class="stat-item"><strong>{{ average_percentage }}%</strong><span>средний результат</span></article>
+  <article class="stat-item"><strong>{{ best_percentage }}%</strong><span>лучший результат</span></article>
+  <article class="stat-item"><strong>{{ missed_answers }}</strong><span>ответов с потерей баллов</span></article>
+</section>
+{% if review_lesson_error %}<div class="alert" role="alert">{{ review_lesson_error }}</div>{% endif %}
+{% if due_review_count %}
+  <section class="review-practice-panel" aria-labelledby="due-reviews-title">
+    <div>
+      <h2 id="due-reviews-title">Пора повторить</h2>
+      <p>Сегодня готовы {{ due_review_count }} вопросов. Перед тестом появится короткий мини-урок.</p>
+    </div>
+    <form method="post" action="{% url 'practice_due' %}">
+      {% csrf_token %}
+      <button class="button button-primary" type="submit">Повторить по расписанию</button>
+    </form>
+  </section>
+{% endif %}
+{% if practice_question_count %}
+  <section class="review-practice-panel" aria-labelledby="review-practice-title">
+    <div>
+      <h2 id="review-practice-title">Повторение по ошибкам</h2>
+      <p>Подготовлен мини-урок и тест из {{ practice_question_count }} вопросов, которые пока вызывают трудности.</p>
+    </div>
+    <form method="post" action="{% url 'practice_missed' %}">
+      {% csrf_token %}
+      <button class="button button-primary" type="submit">Начать повторение</button>
+    </form>
+  </section>
+{% endif %}
+{% if upcoming_reviews %}
+  <section class="topic-section" aria-labelledby="upcoming-reviews-title">
+    <h2 id="upcoming-reviews-title">Следующие повторения</h2>
+    <div class="topic-list">
+      {% for review in upcoming_reviews %}
+        <article class="topic-row">
+          <div class="topic-copy"><h3>{{ review.question.test.name }}</h3><p>{{ review.question.text|truncatechars:100 }}</p></div>
+          <span class="review-date">{{ review.due_at|date:"d.m.Y" }}</span>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}
+
+<section class="topic-section progress-section" aria-labelledby="progress-title">
+  <h2 id="progress-title">Последние попытки</h2>
+  {% if recent_attempts %}
+    {% if progress_change != None %}
+      <p class="field-help">Изменение между первой и последней попыткой в списке:
+        <strong>{% if progress_change > 0 %}+{% endif %}{{ progress_change }} п.п.</strong>
+      </p>
+    {% endif %}
+    <div class="progress-list">
+      {% for attempt in recent_attempts %}
+        <div class="progress-row">
+          <div><strong>{{ attempt.test_name }}</strong><span>{{ attempt.completed_at|date:"d.m.Y H:i" }}</span></div>
+          <meter min="0" max="100" value="{{ attempt.percentage }}" aria-label="Результат {{ attempt.percentage }} процентов">{{ attempt.percentage }}%</meter>
+          <strong class="progress-value">{{ attempt.percentage }}%</strong>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-copy">После первой попытки здесь появится динамика результатов.</p>
+  {% endif %}
+</section>
+
+<section class="topic-section" aria-labelledby="tag-stat-title">
+  <h2 id="tag-stat-title">Результаты по тегам</h2>
+  {% if tag_stats %}
+    <div class="topic-list">
+      {% for tag in tag_stats %}
+        <article class="topic-row">
+          <div class="topic-copy"><h3>{{ tag.name }}</h3><p>{{ tag.attempts }} попыток · средний результат {{ tag.average }}%</p></div>
+          <meter min="0" max="100" value="{{ tag.average }}" aria-label="Средний результат по тегу {{ tag.name }}">{{ tag.average }}%</meter>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-copy">Добавь теги к тестам, чтобы сравнивать результаты по темам.</p>
+  {% endif %}
+</section>
+
+<section class="topic-section" aria-labelledby="topic-title">
+  <h2 id="topic-title">Темы для повторения</h2>
+  {% if topic_stats %}
+    <div class="topic-list">
+      {% for topic in topic_stats %}
+        <article class="topic-row">
+          <div class="topic-copy"><h3>{{ topic.name }}</h3><p>{{ topic.attempts }} {% if topic.attempts == 1 %}прохождение{% else %}прохождений{% endif %} · средний результат {{ topic.average }}%</p></div>
+          <meter min="0" max="100" value="{{ topic.average }}" aria-label="Средний результат по теме {{ topic.name }}">{{ topic.average }}%</meter>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="empty-copy">Пройди первый тест — здесь появится статистика.</p>
+  {% endif %}
+</section>
+{% endblock %}

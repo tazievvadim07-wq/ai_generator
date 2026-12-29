@@ -1,0 +1,82 @@
+{% extends 'main/base.html' %}
+{% block title %}Новый тест — Практика{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <h1>Проверь, что усвоил</h1>
+  <p>Собери тест по теме, конспекту или изображению учебного материала.</p>
+</section>
+
+<div class="workspace-grid">
+  <section class="form-panel" aria-labelledby="form-title">
+    <h2 id="form-title">Параметры теста</h2>
+    {% if error %}<div class="alert" role="alert">{{ error }}</div>{% endif %}
+
+    <form id="generate-form" method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <div class="form-field">
+        <label for="topic">Тема</label>
+        <input id="topic" type="text" name="topic" placeholder="Например, основы SQL" autocomplete="off">
+        <p class="field-help">Можно указать тему, приложить материал или заполнить оба поля.</p>
+      </div>
+
+      <div class="form-field">
+        <label for="document">Учебный материал</label>
+        <input id="document" class="file-input" type="file" name="document" accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.webp">
+        <p class="field-help">PDF, DOCX, TXT, MD, PNG, JPG или WEBP. До 5 МБ.</p>
+      </div>
+
+      <div class="form-row">
+        <div class="form-field">
+          <label for="question_count">Количество вопросов</label>
+          <input id="question_count" type="number" name="question_count" value="5" min="1" max="30" inputmode="numeric">
+        </div>
+        <div class="form-field">
+          <label for="difficulty">Сложность</label>
+          <select id="difficulty" name="difficulty">
+            <option value="easy">Лёгкая</option>
+            <option value="medium" selected>Средняя</option>
+            <option value="hard">Сложная</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="question_type">Формат ответа</label>
+        <select id="question_type" name="question_type">
+          <option value="single" selected>Один правильный вариант</option>
+          <option value="multi">Несколько правильных вариантов</option>
+          <option value="true_false">Верно / неверно</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="tags">Теги</label>
+        <input id="tags" type="text" name="tags" value="{{ form_tags|default:'' }}" placeholder="Например: Python, циклы, экзамен">
+        <p class="field-help">До 10 тегов, разделяйте запятыми. По ним можно фильтровать историю.</p>
+      </div>
+
+      <button id="generate-button" class="button button-primary" type="submit">Сгенерировать тест</button>
+      <p id="generation-status" class="form-status" role="status" aria-live="polite" hidden>
+        Gemini составляет вопросы. Не закрывайте эту страницу.
+      </p>
+    </form>
+  </section>
+
+  <aside class="guide-panel" aria-labelledby="guide-title">
+    <h2 id="guide-title">Как это работает</h2>
+    <p>Gemini подготовит вопросы по выбранной теме и материалу. Перед началом можно сразу перейти к прохождению.</p>
+    <div class="guide-rule"></div>
+    <p class="guide-note">После теста появятся баллы, правильные ответы и пояснения. Результаты сохраняются в истории.</p>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("generate-form").addEventListener("submit", function () {
+    const button = document.getElementById("generate-button");
+    button.disabled = true;
+    button.textContent = "Генерирую…";
+    document.getElementById("generation-status").hidden = false;
+  });
+</script>
+{% endblock %}
